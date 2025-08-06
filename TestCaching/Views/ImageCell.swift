@@ -21,8 +21,13 @@ class ImageCell: UICollectionViewCell {
 
     func configData(photo: UnsplashPhoto) {
         ImageLoader.loadImage(from: photo.urls.regular, isUseCache: true) { [weak self] image in
-            DispatchQueue.main.async {
-                self?.itemImageView.image = image?.withTonalFilter
+            guard let self = self, let image = image else { return }
+            var filteredImage:UIImage?
+            DispatchQueue(label: "queueLoadAnh", qos: .userInitiated, attributes: .concurrent).async{
+                filteredImage = image.withTonalFilter
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now()+0.5) {
+                self.itemImageView.image = filteredImage
             }
         }
     }
